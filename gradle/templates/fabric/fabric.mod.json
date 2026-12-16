@@ -15,6 +15,7 @@
     "mcphoneonlinereader": ">=${reader_version}"
   },
   "suggests": {
+    "mcphonemedia": ">=0.2.0",
     "mcphoneaudio": ">=0.1.0"
   }
 }

@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''
 给 MCphone 在线阅读器加一个番茄小说书源：搜索、发现页榜单、书籍详情与目录、正文与听书全部走番茄 App 接口（无章节限制、无字体加密）。
-需要同时安装 MCphone 在线阅读器；安装 mcphone-audio 可启用番茄官方 AI 朗读听书。
+需要同时安装 MCphone 在线阅读器；安装 mcphone-media（或旧版 mcphone-audio）可启用番茄官方 AI 朗读听书。
 '''
 
 [[dependencies.${mod_id}]]
@@ -25,6 +25,13 @@ type="required"
 versionRange="[${mcphone_version},)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="mcphonemedia"
+type="optional"
+versionRange="[0.2.0,)"
+ordering="AFTER"
+side="CLIENT"
 
 [[dependencies.${mod_id}]]
 modId="mcphoneaudio"

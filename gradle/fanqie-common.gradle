@@ -36,6 +36,7 @@ def libsDir = file('libs')
 def mcphoneJar = findLatestJar(libsDir) {
     it.name.startsWith('mcphone-') &&
             !it.name.startsWith('mcphone-modern-ui-') &&
+            !it.name.startsWith('mcphone-media-') &&
             !it.name.startsWith('mcphone-audio-') &&
             !it.name.startsWith('mcphoneonlinereader') &&
             it.name.endsWith('.jar') &&
@@ -54,11 +55,13 @@ if (readerJar == null || !readerJar.exists()) {
     throw new GradleException("缺 mcphone-online-reader ${minecraft_version}-${target_loader} jar（ModBookSource API），请放到 ${libsDir.absolutePath}")
 }
 
-def audioJar = findLatestJar(libsDir) {
-    it.name.startsWith('mcphone-audio-') && it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar')
-} ?: findLatestJar(new File(repoRoot, 'libs')) {
-    it.name.startsWith('mcphone-audio-') && it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar')
+def isAudioProviderJar = { File f ->
+    (f.name.startsWith('mcphone-media-') || f.name.startsWith('mcphone-audio-')) &&
+            f.name.endsWith('.jar') &&
+            !f.name.endsWith('-sources.jar') &&
+            !f.name.endsWith('-slim.jar')
 }
+def audioJar = findLatestJar(libsDir, isAudioProviderJar) ?: findLatestJar(new File(repoRoot, 'libs'), isAudioProviderJar)
 
 project.ext.mcphoneJar = mcphoneJar
 project.ext.readerJar = readerJar

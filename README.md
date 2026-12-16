@@ -48,7 +48,7 @@
 
 - [MCphone](https://github.com/november521/mcphone) `>= 1.12.0`
 - [MCphone 在线阅读器](https://github.com/Beijingdragon233/mcphone-online-reader) `>= 1.0.0`（提供 `ModBookSource` API）
-- **听书必需**：[mcphone-audio](https://github.com/Beijingdragon233/mcphone-audio)（番茄音频解出来是 Ogg Opus，阅读器内置解码器只认 WAV/OGG-Vorbis/MP3；没装这个前置就不会提供音频，自动用 TTS 朗读）
+- **听书必需**：[mcphone-media](https://github.com/Beijingdragon233/mcphone-media)（兼容旧名 `mcphone-audio`；番茄音频解出来是 Ogg Opus，阅读器内置解码器只认 WAV/OGG-Vorbis/MP3；没装这个前置就不会提供音频，自动用 TTS 朗读）
 - 可选：MCphone 现代化UI（阅读器自己会依赖）
 
 ## 构建
@@ -76,7 +76,7 @@ cd platforms/26.4-neoforge
 | --- | --- |
 | `mcphone-*-<mc>-<loader>.jar` | MCphone 主模组（运行期依赖校验 / `runClient`） |
 | `mcphoneonlinereader-<mc>-<loader>-*.jar` | 在线阅读器（只用它的 `ModBookSource` 扩展 API） |
-| `libs/mcphone-audio-*.jar`（仓库根目录可选） | 仅运行 `fanqieLiveSmoke` 验证听书解码时用到 |
+| `libs/mcphone-media-*.jar`（仓库根目录可选） | 仅运行 `fanqieLiveSmoke` 验证听书解码时用到（兼容旧版 `mcphone-audio-*.jar`） |
 
 ## 自测
 
