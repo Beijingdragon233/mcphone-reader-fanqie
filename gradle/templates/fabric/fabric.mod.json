@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "给 MCphone 在线阅读器加一个番茄小说书源：搜索、发现页榜单、详情目录、正文与听书走番茄 App 接口。",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "mcphone": ">=${mcphone_version}",
+    "mcphoneonlinereader": ">=${reader_version}"
+  },
+  "suggests": {
+    "mcphoneaudio": ">=0.1.0"
+  }
+}

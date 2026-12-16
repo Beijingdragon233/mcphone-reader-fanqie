@@ -1,0 +1,11 @@
+.gradle/
+build/
+dist/
+libs/
+platforms/*/libs/
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+config/
+tools/__pycache__/
+build-video-model.json
+build-audio-probe.ogg

@@ -1,0 +1,126 @@
+// MCphone 番茄书源多版本构建公共脚本：所有平台共用同一份纯 Java common 源码。
+def repoRoot = file('../..')
+def repoPropsFile = new File(repoRoot, 'gradle.properties')
+if (!repoPropsFile.exists()) {
+    throw new GradleException("找不到 ${repoPropsFile.canonicalPath}")
+}
+def repoProps = new Properties()
+repoPropsFile.withReader('UTF-8') { repoProps.load(it) }
+['mod_id', 'mod_name', 'mod_license', 'mod_group_id', 'mod_version', 'mod_authors',
+ 'mcphone_version', 'reader_version'].each { k ->
+    if (!repoProps.containsKey(k)) throw new GradleException("工程根 gradle.properties 缺 ${k}")
+    project.ext[k] = repoProps.getProperty(k)
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "${mod_id}-${minecraft_version}-${target_loader}" }
+
+def targetJava = (findProperty('java_version') ?: '25').toString().toInteger()
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJava)
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+def findLatestJar = { File dir, Closure<Boolean> matcher ->
+    if (!dir.isDirectory()) return null
+    def matches = dir.listFiles()?.findAll { it.isFile() && matcher(it) }?.sort { it.name }
+    return (matches && !matches.isEmpty()) ? matches.last() : null
+}
+
+def libsDir = file('libs')
+def mcphoneJar = findLatestJar(libsDir) {
+    it.name.startsWith('mcphone-') &&
+            !it.name.startsWith('mcphone-modern-ui-') &&
+            !it.name.startsWith('mcphone-audio-') &&
+            !it.name.startsWith('mcphoneonlinereader') &&
+            it.name.endsWith('.jar') &&
+            !it.name.endsWith('-sources.jar')
+}
+if (mcphoneJar == null || !mcphoneJar.exists()) {
+    throw new GradleException("缺 MCphone ${minecraft_version}-${target_loader} host jar，请放到 ${libsDir.absolutePath}")
+}
+
+def readerJar = findLatestJar(libsDir) {
+    it.name.startsWith('mcphoneonlinereader') &&
+            it.name.endsWith('.jar') &&
+            !it.name.endsWith('-sources.jar')
+}
+if (readerJar == null || !readerJar.exists()) {
+    throw new GradleException("缺 mcphone-online-reader ${minecraft_version}-${target_loader} jar（ModBookSource API），请放到 ${libsDir.absolutePath}")
+}
+
+def audioJar = findLatestJar(libsDir) {
+    it.name.startsWith('mcphone-audio-') && it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar')
+} ?: findLatestJar(new File(repoRoot, 'libs')) {
+    it.name.startsWith('mcphone-audio-') && it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar')
+}
+
+project.ext.mcphoneJar = mcphoneJar
+project.ext.readerJar = readerJar
+project.ext.audioJar = audioJar
+
+sourceSets.main {
+    java.srcDir '../../common/src/main/java'
+    resources.srcDir '../../common/src/main/resources'
+}
+
+sourceSets.test {
+    java.srcDir '../../common/src/test/java'
+    resources.srcDir '../../common/src/test/resources'
+}
+
+dependencies {
+    testImplementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation files(readerJar)
+    if (audioJar != null && audioJar.exists()) {
+        testImplementation files(audioJar)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+    from '../../LICENSE'
+    from '../../THIRD_PARTY_NOTICES.md'
+}
+
+// 签名算法与参考实现的金标对拍自测（离线，不启动 Minecraft）
+def fanqieSignSelfTest = tasks.register('fanqieSignSelfTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the fanqie app-signature golden-vector self-test without launching Minecraft.'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.mcphone.addon.fanqie.AppSignSelfTest'
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+}
+
+// 联网冒烟测试：真实网络下走一遍搜索 / 详情 / 设备注册 / 正文 / 榜单 / 听书，不进 check
+tasks.register('fanqieLiveSmoke', JavaExec) {
+    group = 'verification'
+    description = 'Hits the real fanqie endpoints end to end (needs network).'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.mcphone.addon.fanqie.LiveSmokeTest'
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+}
+
+tasks.register('fanqieAudioProbe', JavaExec) {
+    group = 'verification'
+    description = 'Probes spade_a -> CENC decrypt -> Ogg Opus remux for one chapter (needs network).'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.mcphone.addon.fanqie.AudioProbe'
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+}
+
+tasks.named('check') {
+    dependsOn fanqieSignSelfTest
+}
+
+tasks.named('test') {
+    enabled = false
+}

@@ -1,0 +1,62 @@
+apply from: '../../gradle/fanqie-common.gradle'
+
+sourceSets.main {
+    java.srcDir '../../loaders/forge/src/main/java'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                "${mod_id}" { source sourceSets.main }
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    def localCoordinate = { File jar ->
+        def base = jar.name.replaceFirst(/\.jar$/, '')
+        def split = base.lastIndexOf('-')
+        def artifactName = split > 0 ? base.substring(0, split) : base
+        def artifactVersion = split > 0 ? base.substring(split + 1) : '1.0'
+        return "local.mcphone:${artifactName}:${artifactVersion}"
+    }
+    compileOnly fg.deobf(localCoordinate(mcphoneJar))
+    compileOnly fg.deobf(localCoordinate(readerJar))
+}
+
+def generateForgeMetadata = tasks.register('generateForgeMetadata', ProcessResources) {
+    filteringCharset = 'UTF-8'
+    def values = [
+            minecraft_version   : minecraft_version,
+            forge_version_range : forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id              : mod_id,
+            mod_name            : mod_name,
+            mod_license         : mod_license,
+            mod_version         : mod_version,
+            mod_authors         : mod_authors,
+            mcphone_version     : mcphone_version,
+            reader_version      : reader_version,
+    ]
+    inputs.properties values
+    expand values
+    from '../../gradle/templates/forge'
+    into layout.buildDirectory.dir('generated/sources/forgeMetadata')
+}
+
+sourceSets.main.resources.srcDir generateForgeMetadata
+
+tasks.named('jar', Jar).configure {
+    finalizedBy 'reobfJar'
+}

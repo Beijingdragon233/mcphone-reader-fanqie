@@ -1,0 +1,76 @@
+apply from: '../../gradle/fanqie-common.gradle'
+
+sourceSets.main {
+    java.srcDir '../../loaders/neoforge/src/main/java'
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client { client() }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+dependencies {
+    components {
+        // 放宽 lwjgl-bom 的 require，避免 Gradle 9 与 26.3+ 的 mojang 约束冲突。
+        withModule('org.lwjgl:lwjgl-bom') {
+            allVariants {
+                withDependencyConstraints { constraints ->
+                    constraints.each { c ->
+                        if (c.group == 'org.lwjgl' && c.versionConstraint.requiredVersion) {
+                            def ver = c.versionConstraint.requiredVersion
+                            c.version {
+                                require('')
+                                prefer(ver)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    compileOnly files(readerJar)
+    localRuntime files(readerJar)
+    compileOnly files(mcphoneJar)
+    localRuntime files(mcphoneJar)
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    filteringCharset = 'UTF-8'
+    def mcRange = (findProperty('minecraft_version_range') ?: "[${minecraft_version}]").toString()
+    def replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: mcRange,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mcphone_version        : mcphone_version,
+            reader_version         : reader_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from '../../gradle/templates/neoforge'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
