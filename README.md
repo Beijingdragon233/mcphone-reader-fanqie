@@ -36,20 +36,20 @@
 
 | Minecraft | Loader | Java | 状态 |
 | --- | --- | --- | --- |
-| 1.20.1 | Fabric / Forge | 17 | ✅ 已验证（编译 + 123 项金标对拍） |
-| 1.21.1 | Fabric / NeoForge | 21 | ✅ 已验证（编译 + 123 项金标对拍） |
+| 1.20.1 | Fabric / Forge | 17 | ✅ 已验证（编译 + 123 项金标对拍；Forge 已过客户端联调与 JDK 17 联网冒烟） |
+| 1.21.1 | Fabric / NeoForge | 21 | ✅ 已验证（编译 + 123 项金标对拍；Fabric 已过 5 模组客户端联调） |
 | 1.21.11 | Fabric / NeoForge | 21 | ✅ 已验证（编译 + 123 项金标对拍） |
 | 26.1.2 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍） |
 | 26.2 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍） |
-| 26.3 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍） |
-| 26.4 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍；NeoForge 已跑联网冒烟） |
+| 26.3 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍；NeoForge 已过 5 模组客户端与服务端联调） |
+| 26.4 | Fabric / NeoForge | 25 | ✅ 已验证（编译 + 123 项金标对拍；Fabric 已过 5 模组客户端联调，NeoForge 已过联网冒烟） |
 
 ## 运行依赖
 
-- [MCphone](https://github.com/november521/mcphone) `>= 1.12.0`
+- [MCphone](https://github.com/november521/mcphone) `>= 1.12.0`（26.2~26.4 / 26.1.2-fabric 可用 [MCphone - More Versions](https://www.curseforge.com/minecraft/mc-mods/mcphone-more-versions)）
 - [MCphone 在线阅读器](https://github.com/Beijingdragon233/mcphone-online-reader) `>= 1.0.0`（提供 `ModBookSource` API）
-- **听书必需**：[mcphone-media](https://github.com/Beijingdragon233/mcphone-media)（兼容旧名 `mcphone-audio`；番茄音频解出来是 Ogg Opus，阅读器内置解码器只认 WAV/OGG-Vorbis/MP3；没装这个前置就不会提供音频，自动用 TTS 朗读）
-- 可选：MCphone 现代化UI（阅读器自己会依赖）
+- **听书必需**：[mcphone-media](https://github.com/Beijingdragon233/mcphone-media) `>= 0.2.1`（[CurseForge](https://www.curseforge.com/minecraft/mc-mods/mcphone-media)，兼容旧名 `mcphone-audio`；NeoForge 端请使用 `>= 0.2.1`；番茄音频解出来是 Ogg Opus，阅读器内置解码器只认 WAV/OGG-Vorbis/MP3；没装这个前置就不会提供音频，自动用 TTS 朗读）
+- 可选：[MCphone 现代化UI](https://www.curseforge.com/minecraft/mc-mods/mcphone-modernui)（阅读器自己会依赖）
 
 ## 构建
 
