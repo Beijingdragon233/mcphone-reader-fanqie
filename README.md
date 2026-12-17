@@ -47,7 +47,7 @@
 ## 运行依赖
 
 - [MCphone](https://github.com/november521/mcphone) `>= 1.12.0`（26.2~26.4 / 26.1.2-fabric 可用 [MCphone - More Versions](https://www.curseforge.com/minecraft/mc-mods/mcphone-more-versions)）
-- [MCphone 在线阅读器](https://github.com/Beijingdragon233/mcphone-online-reader) `>= 1.0.0`（提供 `ModBookSource` API）
+- [MCphone 在线阅读器](https://github.com/Beijingdragon233/mcphone-online-reader) `>= 1.0.0`（[CurseForge](https://www.curseforge.com/minecraft/mc-mods/mcphone-online-reader)，提供 `ModBookSource` API）
 - **听书必需**：[mcphone-media](https://github.com/Beijingdragon233/mcphone-media) `>= 0.2.1`（[CurseForge](https://www.curseforge.com/minecraft/mc-mods/mcphone-media)，兼容旧名 `mcphone-audio`；NeoForge 端请使用 `>= 0.2.1`；番茄音频解出来是 Ogg Opus，阅读器内置解码器只认 WAV/OGG-Vorbis/MP3；没装这个前置就不会提供音频，自动用 TTS 朗读）
 - 可选：[MCphone 现代化UI](https://www.curseforge.com/minecraft/mc-mods/mcphone-modernui)（阅读器自己会依赖）
 
